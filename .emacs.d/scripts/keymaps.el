@@ -6,6 +6,8 @@
 (global-set-key (kbd "C--") 'text-scale-decrease)
 (global-set-key (kbd "<C-wheel-up>") 'text-scale-increase)
 (global-set-key (kbd "<C-wheel-down>") 'text-scale-decrease)
+(global-set-key (kbd "M-n") #'scroll-up-line)
+(global-set-key (kbd "M-p") #'scroll-down-line)
 (keymap-global-set "C-." 'completion-at-point)
 (keymap-global-set "C-o" 'new-line-below)
 (keymap-global-set "C-S-o" 'new-line-above)

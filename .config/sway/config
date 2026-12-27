@@ -27,7 +27,7 @@ set $power ~/.config/rofi/powermenu.sh
 ### Output configuration
 #
 # Default wallpaper (more resolutions are available in /usr/share/backgrounds/sway/)
-output * bg /usr/share/backgrounds/sway/Sway_Wallpaper_Blue_1920x1080.png fill
+# output * bg /usr/share/backgrounds/sway/Sway_Wallpaper_Blue_1920x1080.png fill
 #
 # Example configuration:
 #
@@ -236,6 +236,8 @@ bindsym $mod+Alt+F7 exec "swaymsg opacity minus 0.01"
 # app shortcuts
 bindsym $mod+Alt+e exec thunar
 bindsym $mod+Alt+b exec brave
+bindsym $mod+Alt+n exec flatpak run engineer.atlas.Nyxt
+
 # Save selected area
 bindsym $mod+Shift+s exec grim -g "$(slurp)" ~/Pictures/screenshot-$(date +%F-%T).png
 # Save full screen

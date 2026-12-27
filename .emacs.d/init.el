@@ -51,6 +51,8 @@
 (setq inhibit-startup-screen t)
 (setq backup-directory-alist '((".*" . "~/.local/share/Trash/files")))
 (xterm-mouse-mode 1)
+;; Maximize a window temporarilly
+(winner-mode 1)
 
 ;; copy paste
 (use-package clipetty
@@ -69,7 +71,8 @@
 (setq search-whitespace-regexp ".*?")
 
 ;; Fonts
-(add-to-list 'default-frame-alist '(font . "JetBrains Mono-11"))
+;(add-to-list 'default-frame-alist '(font . "JetBrains Mono-11"))
+(add-to-list 'default-frame-alist '(font . "JetBrainsMono Nerd Font"))
 (set-face-attribute 'font-lock-comment-face nil
   :slant 'italic)
 (set-face-attribute 'font-lock-keyword-face nil
@@ -237,49 +240,8 @@
 ;; Verb
 (use-package verb)
 
-;;; Org Mode
-(use-package org
-  :mode ("\\.org\\'" . org-mode)
-  :config (define-key org-mode-map (kbd "C-c C-r") verb-command-map))
-(require 'org-tempo)
-(add-hook 'org-mode-hook (lambda ()
-           (setq-local electric-pair-inhibit-predicate
-                   `(lambda (c)
-                      (if (char-equal c ?<) t (,electric-pair-inhibit-predicate c))))))
-(add-hook 'org-mode-hook 'org-indent-mode)
-
-(use-package org-modern
-  :hook (after-init . global-org-modern-mode))
-
-(use-package ob-mermaid)
-(setq ob-mermaid-cli-path "mmdc")
-
-;; images
-(setq org-startup-with-inline-images t)
-(setq org-image-actual-width (/ (display-pixel-width) 2))
-
-;; (use-package phscroll
-;;   :hook (after-init . org-phscroll-mode)
-;;   :config
-;;   (setq org-startup-truncated nil))
-
-;; eneble syntax highlighting
-(setq org-src-fontify-natively t)
-
-(setq org-src-lang-modes
-      '(("typescript" . typescript-ts)
-        ("ts" . typescript-ts)
-        ("tsx" . tsx-ts)))
-
-;; Org babel
-(org-babel-do-load-languages
- 'org-babel-load-languages
- '((python . t)))
-
-(setq org-babel-default-header-args:python
-      '((:results . "output")))
-
-(setq org-confirm-babel-evaluate nil)
+(add-to-list 'exec-path "/home/vasilis/.config/nvm/versions/node/v24.21.0/bin")
+(setenv "PATH" (concat "/home/vasilis/.config/nvm/versions/node/v24.21.0/bin:" (getenv "PATH")))
 
 ;;; Spelling
 ;; flyspell
@@ -331,10 +293,28 @@
     (outline-minor-mode 1))
   (add-hook 'terraform-mode-hook 'my-terraform-mode-init))
 
+;; kotlin
+(use-package kotlin-mode
+  :ensure t)
+
+(add-hook 'kotlin-mode-hook #'eglot-ensure)
+
+(let ((kotlin-bin (expand-file-name "~/.sdkman/candidates/kotlin/current/bin")))
+  (add-to-list 'exec-path kotlin-bin)
+  (setenv "PATH" (concat kotlin-bin ":" (getenv "PATH"))))
+
+(with-eval-after-load 'eglot
+  (add-to-list 'eglot-server-programs
+               '((kotlin-mode kotlin-ts-mode) . ("kotlin-lsp" "--stdio"))))
+(add-hook 'kotlin-mode-hook #'eglot-ensure)
+
+;; python
 (use-package python
   :ensure nil
   :custom
   (python-indent-offset 2))
+
+(setq org-babel-python-command "python3")
 
 (use-package yaml-mode)
 (use-package groovy-mode)
@@ -399,6 +379,63 @@
 	  which-key-max-description-length 25
 	  which-key-allow-imprecise-window-fit nil
 	  which-key-separator " → " ))
+
+
+
+;;; Org Mode
+(use-package org
+  :mode ("\\.org\\'" . org-mode)
+  :config (define-key org-mode-map (kbd "C-c C-r") verb-command-map))
+(require 'org-tempo)
+(add-hook 'org-mode-hook (lambda ()
+           (setq-local electric-pair-inhibit-predicate
+                   `(lambda (c)
+                      (if (char-equal c ?<) t (,electric-pair-inhibit-predicate c))))))
+(add-hook 'org-mode-hook 'org-indent-mode)
+
+(use-package org-modern
+  :hook (after-init . global-org-modern-mode))
+
+(use-package ob-mermaid)
+(setq ob-mermaid-cli-path "mmdc")
+
+(use-package ob-kotlin
+  :ensure t)
+
+;; images
+(setq org-startup-with-inline-images t)
+(setq org-image-actual-width nil)
+;; (setq org-image-actual-width '(400))
+;; (setq org-image-actual-width (/ (display-pixel-width) 2))
+
+;; (use-package phscroll
+;;   :hook (after-init . org-phscroll-mode)
+;;   :config
+;;   (setq org-startup-truncated nil))
+
+;; eneble syntax highlighting
+(setq org-src-fontify-natively t)
+
+(setq org-src-lang-modes
+      '(("typescript" . typescript-ts)
+        ("json" . js-json)
+        ("ts" . typescript-ts)
+        ("tsx" . tsx-ts)))
+
+;; Org babel
+(org-babel-do-load-languages
+ 'org-babel-load-languages
+ '((python . t)
+   (js . t)
+   (kotlin .t)
+   (shell . t)))
+
+(setq org-babel-default-header-args:python
+      '((:results . "output")))
+(setq org-babel-default-header-args:js
+      '((:results . "output")))
+
+(setq org-confirm-babel-evaluate nil)
 
 (add-to-list 'load-path "~/.emacs.d/scripts/")
 
